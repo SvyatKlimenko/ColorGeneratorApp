@@ -1,9 +1,9 @@
 {
-  "name": "Color Generator App",
-  "version": "0.0.1",
-  "description": "A Quasar Project",
-  "productName": "Quasar App",
-  "author": "Sviatoslav Klymenko <svyat.klimenko@gmail.com>",
+  "name": "vue-color-generator",
+  "version": "1.0.0",
+  "description": "Random RGB color generator with live and delayed counters (Vue 3, Quasar, TypeScript)",
+  "productName": "Vue Color Generator",
+  "author": "Sviatoslav Klymenko",
   "type": "module",
   "private": true,
   "scripts": {
@@ -13,7 +13,8 @@
     "dev": "quasar dev",
     "build": "quasar build",
     "postinstall": "quasar prepare",
-    "deploy": "gh-pages -d dist/spa"
+    "deploy": "gh-pages -d dist/spa",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@quasar/extras": "^1.16.4",
@@ -33,7 +34,7 @@
     "gh-pages": "^6.2.0",
     "globals": "^15.12.0",
     "prettier": "^3.3.3",
-    "typescript": "~5.5.3",
+    "typescript": "~5.9",
     "vite-plugin-checker": "^0.8.0",
     "vue-tsc": "^2.0.29"
   },
