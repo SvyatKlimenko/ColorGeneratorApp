@@ -1,212 +1,252 @@
 <template>
-  <q-page class="app-wrapper row justify-evenly items-center q-py-xl">
-    <div class="app-container bg-white q-py-xl q-px-lg rounded-borders custom-shadow-light">
-      <h2 class="q-mt-none text-center q-mb-xs">Color Generator App</h2>
-
-      <CustomCard title="Start/Stop generation of three generated numbers">
-        <div class="q-gutter-x-md">
-          <q-btn
+  <q-page class="stage" :style="{ '--current': currentHex }">
+    <main class="panel">
+      <header class="panel__head">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true"><i /><i /><i /></span>
+          <h1 class="brand__name">Color Generator</h1>
+          <span class="status" :class="{ 'status--live': inProgress }" role="status">
+            {{ inProgress ? 'Live' : 'Paused' }}
+          </span>
+        </div>
+        <div class="toggle" role="group" aria-label="Generation">
+          <button
+            type="button"
+            class="toggle__btn"
+            :class="{ 'is-active': inProgress }"
+            :aria-pressed="inProgress"
             @click="startGeneration"
-            class="app-custom-btn"
-            label="Start"
-            icon="play_arrow"
-            :disable="state.inProgress"
-          ></q-btn>
-          <q-btn @click="stopGeneration" class="app-custom-btn" label="Stop" icon="stop"></q-btn>
+          >
+            <span aria-hidden="true">▶</span> Start
+          </button>
+          <button
+            type="button"
+            class="toggle__btn"
+            :class="{ 'is-active': !inProgress }"
+            :aria-pressed="!inProgress"
+            @click="stopGeneration"
+          >
+            <span aria-hidden="true">■</span> Stop
+          </button>
         </div>
-      </CustomCard>
+      </header>
 
-      <CustomCard title="The decimal values of the three generated numbers">
-        <DecimalValueLayout :decimal-value="state.decimal" />
-      </CustomCard>
+      <div class="panel__body">
+        <section class="current" aria-labelledby="current-title">
+          <h2 id="current-title" class="label">Current generated color</h2>
+          <p class="current__hex">{{ currentHex }}</p>
+          <p class="current__rgb">RGB <DecimalValueLayout :decimal-value="current" /></p>
 
-      <CustomCard title="The CSS hex RGB color representation of the three numbers">
-        <HexValueLayout :decimal-value="state.decimal" />
-      </CustomCard>
-
-      <CustomCard
-        title="The numbers of colors generated so far. The reset button resets the counter"
-      >
-        <CounterLayout v-model="state.count" />
-      </CustomCard>
-
-      <CustomCard title="Same as above but counting has a three seconds delay">
-        <CounterLayout v-model="state.delayedCount" />
-      </CustomCard>
-
-      <CustomCard
-        title="Dynamically select one of the three views above (decimal value, colored hex or counter).
-      If the checkbox is checked applies a three seconds delay to the view."
-      >
-        <div class="row q-gutter-md q-mb-lg">
-          <div class="col">
-            <q-select
-              v-model="selectModel"
-              :options="selectOptions"
-              label="Standard"
-              emit-value
-              map-options
-              @update:model-value="renderSelectedOptions"
-            ></q-select>
+          <div class="current__visual">
+            <ul class="bars" aria-label="RGB channels">
+              <li v-for="channel in channels" :key="channel.name" class="bar">
+                <span class="bar__value" aria-hidden="true"
+                  >{{ channel.short }}: {{ channel.value }}</span
+                >
+                <span class="bar__track">
+                  <span
+                    class="bar__fill"
+                    :style="{
+                      height: `${(channel.value / 255) * 100}%`,
+                      background: channel.color,
+                    }"
+                  />
+                </span>
+                <span class="bar__name" aria-hidden="true">{{ channel.name }}</span>
+                <span class="bar__range"
+                  ><span class="visually-hidden">{{ channel.name }} </span>{{ channel.value }} /
+                  255</span
+                >
+              </li>
+            </ul>
+            <figure class="swatch">
+              <span class="swatch__color" aria-hidden="true" />
+              <figcaption>
+                <strong>{{ currentHex }}</strong>
+                <span>Live swatch</span>
+              </figcaption>
+            </figure>
           </div>
-          <div class="col">
-            <q-checkbox
-              class="q-mt-md"
-              v-model="state.isDelayed"
-              label="Delayed"
-              @update:model-value="renderSelectedOptions"
-            />
-          </div>
-        </div>
-        <div v-if="selectModel === 'decimal'">
-          <DecimalValueLayout :decimal-value="optionalModel as number[]" />
-        </div>
-        <div v-if="selectModel === 'hex'">
-          <HexValueLayout :decimal-value="optionalModel as number[]" />
-        </div>
+        </section>
 
-        <div v-if="selectModel === 'counter'">
-          <CounterLayout v-model="optionalModel" />
-        </div>
-      </CustomCard>
-    </div>
+        <aside class="side">
+          <section aria-labelledby="timeline-title">
+            <h2 id="timeline-title" class="label">Timeline · last {{ TIMELINE_SIZE }} colors</h2>
+            <ol class="timeline">
+              <li
+                v-for="slot in timelineSlots"
+                :key="slot.key"
+                class="timeline__item"
+                :aria-hidden="slot.hex ? undefined : 'true'"
+              >
+                <span
+                  class="timeline__chip"
+                  :class="{ 'is-empty': !slot.hex }"
+                  :style="slot.hex ? { background: slot.hex } : undefined"
+                />
+                <span class="timeline__hex">{{ slot.hex ?? '—' }}</span>
+              </li>
+            </ol>
+          </section>
+
+          <h2 class="label">Counters</h2>
+          <CustomCard title="Live counter" hint="Colors generated so far">
+            <CounterLayout :count="liveCount" @reset="resetLive" />
+          </CustomCard>
+          <CustomCard title="Delayed counter" hint="Same count, three seconds behind">
+            <CounterLayout :count="delayedCount" @reset="resetDelayed" />
+          </CustomCard>
+
+          <CustomCard
+            title="Custom view"
+            hint="Render one of the views above, optionally three seconds behind"
+          >
+            <div class="controls">
+              <label class="select">
+                <span class="visually-hidden">View</span>
+                <select v-model="selectModel">
+                  <option v-for="option in selectOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+              </label>
+              <label class="checkbox">
+                <input v-model="isDelayed" type="checkbox" />
+                Delayed
+              </label>
+            </div>
+            <div class="custom-view">
+              <template v-if="selectModel === 'counter'">
+                <CounterLayout
+                  :count="isDelayed ? delayedCount : liveCount"
+                  @reset="isDelayed ? resetDelayed() : resetLive()"
+                />
+              </template>
+              <p v-else-if="!customColor" class="custom-view__empty">
+                Waiting for a color from three seconds ago…
+              </p>
+              <DecimalValueLayout
+                v-else-if="selectModel === 'decimal'"
+                :decimal-value="customColor"
+              />
+              <HexValueLayout v-else :decimal-value="customColor" />
+            </div>
+          </CustomCard>
+        </aside>
+      </div>
+    </main>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CustomCard from 'components/CustomCard.vue'
-import { onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue'
 import DecimalValueLayout from 'components/DecimalValueLayout.vue'
 import HexValueLayout from 'components/HexValueLayout.vue'
 import CounterLayout from 'components/CounterLayout.vue'
+import { rgbToHex, type Rgb } from 'src/utils/color'
 
-interface ComponentState {
-  decimal: number[]
-  count: number
-  delayedCount: number
-  dropdownDelayedCount: number
-  inProgress: boolean
-  isDelayed: boolean
-  colorsHistory: number[][]
+const TIMELINE_SIZE = 12
+const TICK_MS = 1000
+const DELAY_MS = 3000
+
+type View = 'decimal' | 'hex' | 'counter'
+
+interface Tick {
+  id: number
+  rgb: Rgb
+  hex: string
+  at: number
 }
 
-const state = reactive<ComponentState>({
-  decimal: [0, 0, 0],
-  count: 0,
-  dropdownDelayedCount: 0,
-  delayedCount: 0,
-  inProgress: false,
-  isDelayed: false,
-  colorsHistory: [],
-})
+// Every generated color is stored with its time. The live values read the newest tick,
+// the delayed values read the newest tick that is at least three seconds old, so the
+// two can never drift apart, whatever the user does with Start and Stop.
+const ticks = ref<Tick[]>([])
+const total = ref(0)
+const now = ref(Date.now())
+const inProgress = ref(false)
+const liveBase = ref(0)
+const delayedBase = ref(0)
 
-const selectModel: Ref<'decimal' | 'hex' | 'counter'> = ref('counter')
-const selectOptions = [
+const initialColor: Rgb = [91, 141, 184]
+const current = computed<Rgb>(() => ticks.value[0]?.rgb ?? initialColor)
+const currentHex = computed(() => rgbToHex(current.value))
+
+const recentCount = computed(() => ticks.value.filter((t) => t.at > now.value - DELAY_MS).length)
+const delayedTotal = computed(() => total.value - recentCount.value)
+const liveCount = computed(() => total.value - liveBase.value)
+const delayedCount = computed(() => Math.max(0, delayedTotal.value - delayedBase.value))
+const delayedColor = computed<Rgb | null>(
+  () => ticks.value.find((t) => t.at <= now.value - DELAY_MS)?.rgb ?? null,
+)
+
+const channels = computed(() => [
+  { name: 'Red', short: 'R', value: current.value[0], color: '#c75a41' },
+  { name: 'Green', short: 'G', value: current.value[1], color: '#6f9a78' },
+  { name: 'Blue', short: 'B', value: current.value[2], color: '#2f55b8' },
+])
+
+const timelineSlots = computed(() =>
+  Array.from({ length: TIMELINE_SIZE }, (_, i) => {
+    const tick = ticks.value[i]
+    return { key: tick ? tick.id : `empty-${i}`, hex: tick?.hex }
+  }),
+)
+
+const selectModel = ref<View>('counter')
+const isDelayed = ref(false)
+const selectOptions: { label: string; value: View }[] = [
   { label: 'Decimal value', value: 'decimal' },
-  { label: 'Hex Colored', value: 'hex' },
+  { label: 'Hex colored', value: 'hex' },
   { label: 'Counter', value: 'counter' },
 ]
+const customColor = computed<Rgb | null>(() =>
+  isDelayed.value ? delayedColor.value : current.value,
+)
 
-const optionalModel: Ref<number | number[]> = ref(0)
-
-type Timer = ReturnType<typeof setInterval>
-
-let interval: Timer | null = null
-let delayedInterval: Timer | null = null
-let delayedStart: Timer | null = null
-let stopTimeout: Timer | null = null
+const resetLive = (): void => {
+  liveBase.value = total.value
+}
+const resetDelayed = (): void => {
+  delayedBase.value = delayedTotal.value
+}
 
 // Inclusive range, so 255 can be generated too.
 const getRandomNumber = (min = 0, max = 255): number =>
   Math.floor(Math.random() * (max - min + 1)) + min
 
-const randomizeDecimal = (): void => {
-  state.decimal = Array.from({ length: 3 }, () => getRandomNumber())
-  state.colorsHistory.push([...state.decimal])
-  if (state.colorsHistory.length > 4) state.colorsHistory.shift()
+const generate = (): void => {
+  const rgb: Rgb = [getRandomNumber(), getRandomNumber(), getRandomNumber()]
+  total.value++
+  ticks.value.unshift({ id: total.value, rgb, hex: rgbToHex(rgb), at: Date.now() })
+  // Keep enough ticks for the timeline and the three-second window.
+  if (ticks.value.length > TIMELINE_SIZE + 4) ticks.value.pop()
 }
 
-const getDefaultValue = (): number | number[] => {
-  if (state.isDelayed) {
-    switch (selectModel.value) {
-      case 'decimal':
-      case 'hex':
-        return state.colorsHistory.length > 3 && state.colorsHistory[0]
-          ? state.colorsHistory[0]
-          : [0, 0, 0]
-      default:
-        return state.colorsHistory.length > 3 ? state.delayedCount : 0
-    }
-  } else {
-    switch (selectModel.value) {
-      case 'decimal':
-      case 'hex':
-        return state.decimal
-      default:
-        return state.count
-    }
-  }
-}
-const toggleSelectedValue = (): number | number[] => {
-  if (state.isDelayed) {
-    switch (selectModel.value) {
-      case 'decimal':
-      case 'hex':
-        return state.colorsHistory.length > 3 && state.colorsHistory[0]
-          ? state.colorsHistory[0]
-          : [0, 0, 0]
-      default:
-        return state.colorsHistory.length > 3 && typeof optionalModel.value === 'number'
-          ? optionalModel.value + 1
-          : 0
-    }
-  } else {
-    switch (selectModel.value) {
-      case 'decimal':
-      case 'hex':
-        return state.decimal
-      default:
-        return (optionalModel.value as number) + 1
-    }
-  }
-}
-
-const renderSelectedOptions = (): void => {
-  optionalModel.value = getDefaultValue()
-}
+let generator: ReturnType<typeof setInterval> | null = null
+let clock: ReturnType<typeof setInterval> | null = null
 
 const startGeneration = (): void => {
-  state.inProgress = true
-  interval = setInterval(() => {
-    randomizeDecimal()
-    state.count++
-  }, 1000)
-  delayedStart = setTimeout(() => {
-    delayedInterval = setInterval(() => {
-      state.delayedCount++
-    }, 1000)
-  }, 3000)
+  if (generator) return
+  inProgress.value = true
+  generator = setInterval(generate, TICK_MS)
 }
 
 const stopGeneration = (): void => {
-  if (interval) clearInterval(interval)
-  interval = null
-  stopTimeout = setTimeout(() => {
-    if (delayedInterval) clearInterval(delayedInterval)
-    state.inProgress = false
-  }, 3000)
+  if (generator) clearInterval(generator)
+  generator = null
+  inProgress.value = false
 }
 
-onBeforeUnmount(() => {
-  for (const timer of [interval, delayedInterval, delayedStart, stopTimeout]) {
-    if (timer) clearTimeout(timer)
-  }
+onMounted(() => {
+  clock = setInterval(() => {
+    now.value = Date.now()
+  }, 200)
 })
 
-watch(
-  () => state.decimal,
-  () => {
-    optionalModel.value = toggleSelectedValue()
-  },
-)
+onBeforeUnmount(() => {
+  stopGeneration()
+  if (clock) clearInterval(clock)
+})
 </script>
