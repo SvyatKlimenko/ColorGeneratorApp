@@ -75,7 +75,7 @@
 
 <script setup lang="ts">
 import CustomCard from 'components/CustomCard.vue'
-import { reactive, ref, watch, type Ref } from 'vue'
+import { onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue'
 import DecimalValueLayout from 'components/DecimalValueLayout.vue'
 import HexValueLayout from 'components/HexValueLayout.vue'
 import CounterLayout from 'components/CounterLayout.vue'
@@ -109,11 +109,16 @@ const selectOptions = [
 
 const optionalModel: Ref<number | number[]> = ref(0)
 
-let interval: NodeJS.Timeout | null = null
-let delayedInterval: NodeJS.Timeout | null = null
+type Timer = ReturnType<typeof setInterval>
 
+let interval: Timer | null = null
+let delayedInterval: Timer | null = null
+let delayedStart: Timer | null = null
+let stopTimeout: Timer | null = null
+
+// Inclusive range, so 255 can be generated too.
 const getRandomNumber = (min = 0, max = 255): number =>
-  Math.trunc(Math.random() * (max - min) + min)
+  Math.floor(Math.random() * (max - min + 1)) + min
 
 const randomizeDecimal = (): void => {
   state.decimal = Array.from({ length: 3 }, () => getRandomNumber())
@@ -151,7 +156,9 @@ const toggleSelectedValue = (): number | number[] => {
           ? state.colorsHistory[0]
           : [0, 0, 0]
       default:
-        return state.colorsHistory.length > 3 && typeof optionalModel.value === 'number' ? optionalModel.value + 1 : 0
+        return state.colorsHistory.length > 3 && typeof optionalModel.value === 'number'
+          ? optionalModel.value + 1
+          : 0
     }
   } else {
     switch (selectModel.value) {
@@ -174,7 +181,7 @@ const startGeneration = (): void => {
     randomizeDecimal()
     state.count++
   }, 1000)
-  setTimeout(() => {
+  delayedStart = setTimeout(() => {
     delayedInterval = setInterval(() => {
       state.delayedCount++
     }, 1000)
@@ -183,11 +190,18 @@ const startGeneration = (): void => {
 
 const stopGeneration = (): void => {
   if (interval) clearInterval(interval)
-  setTimeout(() => {
+  interval = null
+  stopTimeout = setTimeout(() => {
     if (delayedInterval) clearInterval(delayedInterval)
     state.inProgress = false
   }, 3000)
 }
+
+onBeforeUnmount(() => {
+  for (const timer of [interval, delayedInterval, delayedStart, stopTimeout]) {
+    if (timer) clearTimeout(timer)
+  }
+})
 
 watch(
   () => state.decimal,
