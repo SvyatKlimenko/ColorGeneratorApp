@@ -37,6 +37,10 @@ src/components/HexValueLayout.vue
 src/components/CounterLayout.vue counter with v-model and reset
 ```
 
+## Redesign (December 2026)
+
+New interface based on a concept made with Nano Banana 3: the page background follows the generated color, RGB channels are shown as bars, and a timeline keeps the last 12 colors. All original features of the assignment are kept (Start/Stop, decimal and hex views, live and delayed counters with reset, a custom view with an optional delay). The Start/Stop pair is a real button group, the viewport no longer blocks zoom, and motion respects `prefers-reduced-motion`.
+
 ## What was improved (December 2026)
 
 - **Bug fix:** random numbers could never reach 255; the range is now inclusive.

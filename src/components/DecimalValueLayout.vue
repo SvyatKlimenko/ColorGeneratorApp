@@ -1,5 +1,5 @@
 <template>
-  <code class="bg-dark text-white q-pa-xs app-rgba-color">{{ value }}</code>
+  <code class="decimal-value">{{ value }}</code>
 </template>
 
 <script setup lang="ts">
@@ -9,7 +9,5 @@ const props = defineProps<{
   decimalValue: number[]
 }>()
 
-const value = computed(() => {
-  return props.decimalValue.join(' ')
-})
+const value = computed(() => props.decimalValue.join(' '))
 </script>
