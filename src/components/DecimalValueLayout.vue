@@ -1,15 +1,14 @@
 <template>
-  <code class="bg-dark text-white q-pa-xs app-rgba-color">{{ value }}</code>
+  <code class="decimal-value">{{ value }}</code>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { Rgb } from 'src/utils/color'
 
 const props = defineProps<{
-  decimalValue: number[]
+  decimalValue: Rgb
 }>()
 
-const value = computed(() => {
-  return props.decimalValue.join(' ')
-})
+const value = computed(() => props.decimalValue.join(' '))
 </script>
