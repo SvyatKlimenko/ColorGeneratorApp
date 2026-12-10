@@ -31,3 +31,6 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+
+# Build output (deployed to the gh-pages branch)
+/dist

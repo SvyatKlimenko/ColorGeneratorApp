@@ -50,7 +50,12 @@ export default defineConfig((/* ctx */) => {
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      publicPath: '/ColorGeneratorApp/',
+      // Assets use a relative base (see extendViteConf) and the router uses
+      // hash mode, so one build works from any sub-path: GitHub Pages,
+      // sviatdev.com/projects/..., a local static server.
+      extendViteConf(viteConf) {
+        viteConf.base = './'
+      },
       // analyze: true,
       // env: {},
       // rawDefine: {}
@@ -59,7 +64,6 @@ export default defineConfig((/* ctx */) => {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
       // viteVuePluginOptions: {},
 
       vitePlugins: [
