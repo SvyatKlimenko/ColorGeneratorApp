@@ -2,7 +2,7 @@
 
 Small single-page app built as a **Vue 3 + Quasar test assignment**: generate three random numbers every second, show them as decimal values and as a CSS hex color, and count updates live and with a three-second delay.
 
-**Live demo:** https://svyatklimenko.github.io/ColorGeneratorApp/
+**Live demo:** https://svyatklimenko.github.io/vue-color-generator/
 
 **Stack:** Vue 3 (`<script setup>`, Composition API), Quasar 2, TypeScript (strict), Vite, ESLint, Prettier.
 
