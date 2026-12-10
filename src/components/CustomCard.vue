@@ -1,9 +1,6 @@
 <template>
   <section class="card" :aria-labelledby="id">
-    <header class="card__head">
-      <h2 :id="id" class="card__title">{{ title }}</h2>
-      <slot name="action" />
-    </header>
+    <h3 :id="id" class="card__title">{{ title }}</h3>
     <p v-if="hint" class="card__hint">{{ hint }}</p>
     <slot />
   </section>

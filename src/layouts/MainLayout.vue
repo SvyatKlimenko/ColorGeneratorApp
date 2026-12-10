@@ -6,4 +6,6 @@
   </q-layout>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+// Template-only component (the lint setup needs a TypeScript block).
+</script>

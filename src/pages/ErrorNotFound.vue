@@ -1,23 +1,11 @@
 <template>
-  <div class="fullscreen bg-blue text-white text-center q-pa-md flex flex-center">
-    <div>
-      <div style="font-size: 30vh">404</div>
-
-      <div class="text-h2" style="opacity: 0.4">Oops. Nothing here...</div>
-
-      <q-btn
-        class="q-mt-xl"
-        color="white"
-        text-color="blue"
-        unelevated
-        to="/"
-        label="Go Home"
-        no-caps
-      />
-    </div>
-  </div>
+  <main class="not-found">
+    <p class="label">404</p>
+    <h1 class="not-found__title">This page does not exist</h1>
+    <router-link class="not-found__link" to="/">Back to the color generator</router-link>
+  </main>
 </template>
 
 <script setup lang="ts">
-//
+// Template-only component (the lint setup needs a TypeScript block).
 </script>

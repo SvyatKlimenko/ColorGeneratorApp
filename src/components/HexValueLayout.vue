@@ -7,10 +7,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { rgbToHex } from 'src/utils/color'
+import { rgbToHex, type Rgb } from 'src/utils/color'
 
 const props = defineProps<{
-  decimalValue: number[]
+  decimalValue: Rgb
 }>()
 
 const value = computed(() => rgbToHex(props.decimalValue))
