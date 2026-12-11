@@ -18,3 +18,14 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t color-generator .
+      - run: |
+          docker run -d --name app -p 8080:80 color-generator
+          sleep 2
+          curl -fsS http://localhost:8080/ | grep -q 'Color Generator'
+          curl -fsSI http://localhost:8080/models/ToyCar.glb | grep -qi 'model/gltf-binary'

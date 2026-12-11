@@ -2,12 +2,13 @@
 
 Small single-page app built as a **Vue 3 + Quasar test assignment**: generate three random numbers every second, show them as decimal values and as a CSS hex color, and count updates live and with a three-second delay.
 
-**Live demo:** https://svyatklimenko.github.io/vue-color-generator/
+**Live demo:** https://demo.sviatdev.com/color-generator/ (mirror: https://svyatklimenko.github.io/vue-color-generator/)
 
-**Stack:** Vue 3 (`<script setup>`, Composition API), Quasar 2, TypeScript (strict), Vite, ESLint, Prettier.
+**Stack:** Vue 3 (`<script setup>`, Composition API), Quasar 2, TypeScript (strict), Three.js, Vite, ESLint, Prettier, Docker + nginx for the demo server.
 
 ## What it does
 
+- **3D studio:** eight glTF models (sofa, chairs, pouf, sneaker, toy car, teacup, bottle). Each new color repaints the model, and the accent parts take the previous color. Drag to rotate, scroll or pinch to zoom.
 - **Start / Stop** generation of three numbers (0–255) once per second.
 - The page background follows the current color. The numbers are shown as decimal values, as a hex value (`#RRGGBB`) and as R/G/B bars.
 - A timeline keeps the last 12 colors.
@@ -27,6 +28,13 @@ npm run typecheck  # vue-tsc
 npm run deploy     # build, then publish dist/spa to the gh-pages branch
 ```
 
+### Docker
+
+```bash
+cp .env.example .env    # APP_PORT=8080, or 127.0.0.1:9104 behind a reverse proxy
+./scripts/setup.sh      # builds the app and serves it with nginx
+```
+
 The build uses relative asset paths and hash routing, so `dist/spa` can be served from any folder: GitHub Pages, a sub-path on another site, or `npx serve dist/spa`.
 
 ## Structure
@@ -37,6 +45,9 @@ src/components/CustomCard.vue    titled card wrapper
 src/components/DecimalValueLayout.vue
 src/components/HexValueLayout.vue
 src/components/CounterLayout.vue counter value with a reset event
+src/components/ModelStudio.vue   Three.js scene: loading, framing and repainting the models
+src/utils/models.ts              model list, paintable materials and credits
+public/models/                   optimized .glb files
 src/utils/color.ts               Rgb type and hex conversion
 src/css/app.scss                 all styles
 ```
@@ -54,3 +65,26 @@ After a code review the timing logic was rewritten: every color is stored with i
 - **Build** works from any sub-path (relative base + hash router) instead of a hard-coded `/ColorGeneratorApp/`.
 - **Repository:** removed the committed `dist/` folder (the demo is deployed to the `gh-pages` branch), real package name and description, personal email removed from `package.json`.
 - **Tooling:** TypeScript 5.9 (fixes type-check errors with current Vite typings), `typecheck` script, GitHub Actions CI for lint, type check and build.
+
+## 3D studio (December 2026)
+
+The scene uses Three.js with a room environment for lighting, orbit controls and a soft floor shadow. The painted materials keep their texture detail but lose their own hue (the texture is turned to grayscale once on load), so the model shows the generated color and not a mix. Colors blend over about a third of a second. The renderer pauses when the studio is off screen or the tab is hidden, auto-rotation is off with `prefers-reduced-motion`, and everything is disposed when the page unmounts. Without WebGL the studio shows a short note and the rest of the app works as before.
+
+Models are loaded only when picked. They were re-encoded with [glTF-Transform](https://gltf-transform.dev/) (WebP textures at 1024 px, meshopt geometry): 4.2 MB for all eight instead of 40 MB.
+
+### Model credits
+
+All models come from the [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) and are used under their licenses.
+
+| Model           | Original                  | Author                        | License   |
+| --------------- | ------------------------- | ----------------------------- | --------- |
+| Velvet sofa     | GlamVelvetSofa            | Eric Chadwick                 | CC BY 4.0 |
+| Lounge chair    | SheenChair                | Eric Chadwick                 | CC0 1.0   |
+| Silk pouf       | SpecularSilkPouf          | Eric Chadwick                 | CC BY 4.0 |
+| Damask armchair | ChairDamaskPurplegold     | Eric Chadwick                 | CC BY 4.0 |
+| Sneaker         | MaterialsVariantsShoe     | Shopify                       | CC BY 4.0 |
+| Toy car         | ToyCar                    | Guido Odendahl, Eric Chadwick | CC0 1.0   |
+| Teacup          | DiffuseTransmissionTeacup | Poly Haven, Eric Chadwick     | CC0 1.0   |
+| Water bottle    | WaterBottle               | Microsoft                     | CC0 1.0   |
+
+Changes made to the models: textures resized and converted to WebP, geometry compressed with meshopt. In the app the painted parts are recolored.
