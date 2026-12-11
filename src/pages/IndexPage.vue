@@ -32,6 +32,8 @@
       </header>
 
       <div class="panel__body">
+        <ModelStudio class="panel__wide" :primary="currentHex" :accent="accentHex" />
+
         <section class="current" aria-labelledby="current-title">
           <h2 id="current-title" class="label">Current generated color</h2>
           <p class="current__hex">{{ currentHex }}</p>
@@ -144,6 +146,7 @@ import CustomCard from 'components/CustomCard.vue'
 import DecimalValueLayout from 'components/DecimalValueLayout.vue'
 import HexValueLayout from 'components/HexValueLayout.vue'
 import CounterLayout from 'components/CounterLayout.vue'
+import ModelStudio from 'components/ModelStudio.vue'
 import { rgbToHex, type Rgb } from 'src/utils/color'
 
 const TIMELINE_SIZE = 12
@@ -172,6 +175,8 @@ const delayedBase = ref(0)
 const initialColor: Rgb = [91, 141, 184]
 const current = computed<Rgb>(() => ticks.value[0]?.rgb ?? initialColor)
 const currentHex = computed(() => rgbToHex(current.value))
+// The accent of the 3D model is the color generated before the current one.
+const accentHex = computed(() => ticks.value[1]?.hex ?? '#e0745b')
 
 const recentCount = computed(() => ticks.value.filter((t) => t.at > now.value - DELAY_MS).length)
 const delayedTotal = computed(() => total.value - recentCount.value)
