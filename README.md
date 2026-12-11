@@ -10,7 +10,7 @@ Small single-page app built as a **Vue 3 + Quasar test assignment**: generate th
 
 - **3D studio:** eight glTF models (sofa, chairs, pouf, sneaker, toy car, teacup, bottle). Each new color repaints the model, and the accent parts take the previous color. Drag to rotate, scroll or pinch to zoom.
 - **Start / Stop** generation of three numbers (0–255) once per second.
-- The page background follows the current color. The numbers are shown as decimal values, as a hex value (`#RRGGBB`) and as R/G/B bars.
+- The current color shows in the 3D scene, a swatch and the timeline; the page itself stays neutral. The numbers are shown as decimal values, as a hex value (`#RRGGBB`) and as R/G/B bars.
 - A timeline keeps the last 12 colors.
 - Two counters with a reset button: one live, and one that shows the same count three seconds behind.
 - A select renders any of the three views on demand. A checkbox shows the same view three seconds behind.
