@@ -109,7 +109,6 @@ const shownPrimary = new THREE.Color(props.primary)
 const shownAccent = new THREE.Color(props.accent)
 const targetPrimary = new THREE.Color(props.primary)
 const targetAccent = new THREE.Color(props.accent)
-const white = new THREE.Color(1, 1, 1)
 
 const hint =
   typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
@@ -204,7 +203,7 @@ const paint = (materials: Paintable[], color: THREE.Color): void => {
     m.color.copy(color)
     const physical = m as THREE.MeshPhysicalMaterial
     if (physical.isMeshPhysicalMaterial && physical.sheen > 0) {
-      physical.sheenColor.copy(color).lerp(white, 0.15)
+      physical.sheenColor.copy(color).multiplyScalar(0.5)
     }
   }
 }

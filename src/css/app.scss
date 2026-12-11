@@ -47,8 +47,11 @@ input {
   display: grid;
   place-items: center;
   padding: clamp(16px, 6vh, 80px) clamp(12px, 4vw, 64px);
-  background: var(--current, #5b8db8);
-  transition: background-color 0.8s ease;
+  /* Calm, fixed background: the generated color lives in the 3D scene,
+     the swatch, the bars and the timeline, not across the whole page. */
+  background:
+    radial-gradient(circle at 1px 1px, rgb(35 36 31 / 7%) 1px, transparent 0) 0 0 / 22px 22px,
+    #e9e5da;
 }
 
 .panel {
@@ -481,7 +484,12 @@ input {
   height: clamp(320px, 46vw, 480px);
   border-radius: 18px;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 20%, #fffdf8 0%, #f1ede2 60%, #e6e1d3 100%);
+  background: radial-gradient(
+      55% 45% at 50% 70%,
+      color-mix(in srgb, var(--current) 32%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(120% 90% at 50% 20%, #fffdf8 0%, #f1ede2 60%, #e6e1d3 100%);
   border: 1px solid var(--line);
 }
 
@@ -619,12 +627,6 @@ input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No full-screen color flashes: the color stays in the swatch and bars. */
-  .stage {
-    background: #e9e5da;
-  }
-
-  .stage,
   .swatch__color,
   .bar__fill {
     transition: none;
