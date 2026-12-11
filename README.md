@@ -11,7 +11,8 @@ Small single-page app built as a **Vue 3 + Quasar test assignment**: generate th
 - **3D studio:** eight glTF models (sofa, chairs, pouf, sneaker, toy car, teacup, bottle). Each new color repaints the model, and the accent parts take the previous color. Drag to rotate, scroll or pinch to zoom.
 - **Start / Stop** generation of three numbers (0–255) once per second.
 - The current color shows in the 3D scene, a swatch and the timeline; the page itself stays neutral. The numbers are shown as decimal values, as a hex value (`#RRGGBB`) and as R/G/B bars.
-- A timeline keeps the last 12 colors.
+- A timeline keeps the last 12 colors; click one to copy it.
+- Color details: HEX, RGB, HSL, WCAG contrast with white and black text, and five color harmonies.
 - Two counters with a reset button: one live, and one that shows the same count three seconds behind.
 - A select renders any of the three views on demand. A checkbox shows the same view three seconds behind.
 
@@ -51,6 +52,13 @@ public/models/                   optimized .glb files
 src/utils/color.ts               Rgb type and hex conversion
 src/css/app.scss                 all styles
 ```
+
+## Color details and small touches (December 2026)
+
+- **Color details** for the current color: HEX, RGB and HSL with copy buttons, WCAG contrast against white and black text (ratio plus AAA / AA / AA large / Fail badge, computed with the WCAG 2 luminance formula) and five harmonies (complement, two analogous, two triadic) that can be copied too.
+- **Timeline**: new colors pop in, every chip copies its HEX on click, and a hint explains what to do before the first color.
+- The space bar starts and stops the generator (not while a form control has focus). A small toast confirms each copy and is announced to screen readers.
+- Footer with the stack and links to the source and other projects. Motion is turned off with reduced motion.
 
 ## Redesign (December 2026)
 
