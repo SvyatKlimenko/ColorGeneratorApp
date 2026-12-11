@@ -69,11 +69,15 @@
               </figcaption>
             </figure>
           </div>
+          <ColorDetails :rgb="current" @copy="copy" />
         </section>
 
         <aside class="side">
           <section aria-labelledby="timeline-title">
             <h2 id="timeline-title" class="label">Timeline · last {{ TIMELINE_SIZE }} colors</h2>
+            <p v-if="!ticks.length" class="timeline__hint">
+              Press Start (or the space bar): a new color every second. Click a color to copy it.
+            </p>
             <ol class="timeline">
               <li
                 v-for="slot in timelineSlots"
@@ -81,11 +85,15 @@
                 class="timeline__item"
                 :aria-hidden="slot.hex ? undefined : 'true'"
               >
-                <span
+                <button
+                  v-if="slot.hex"
+                  type="button"
                   class="timeline__chip"
-                  :class="{ 'is-empty': !slot.hex }"
-                  :style="slot.hex ? { background: slot.hex } : undefined"
+                  :style="{ background: slot.hex }"
+                  :aria-label="`Copy ${slot.hex}`"
+                  @click="copy(slot.hex)"
                 />
+                <span v-else class="timeline__chip is-empty" />
                 <span class="timeline__hex">{{ slot.hex ?? '—' }}</span>
               </li>
             </ol>
@@ -136,7 +144,17 @@
           </CustomCard>
         </aside>
       </div>
+      <footer class="panel__foot">
+        <span>Vue 3 · Quasar · TypeScript · Three.js</span>
+        <a href="https://github.com/SvyatKlimenko/vue-color-generator" rel="noopener"
+          >Source on GitHub</a
+        >
+        <a href="https://sviatdev.com/projects/" rel="noopener">More projects</a>
+      </footer>
     </main>
+    <p class="toast" :class="{ 'is-visible': toast }" role="status" aria-live="polite">
+      {{ toast }}
+    </p>
   </q-page>
 </template>
 
@@ -147,6 +165,7 @@ import DecimalValueLayout from 'components/DecimalValueLayout.vue'
 import HexValueLayout from 'components/HexValueLayout.vue'
 import CounterLayout from 'components/CounterLayout.vue'
 import ModelStudio from 'components/ModelStudio.vue'
+import ColorDetails from 'components/ColorDetails.vue'
 import { rgbToHex, type Rgb } from 'src/utils/color'
 
 const TIMELINE_SIZE = 12
@@ -244,14 +263,41 @@ const stopGeneration = (): void => {
   inProgress.value = false
 }
 
+// Copy a value and confirm it in a small toast that screen readers announce too.
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | null = null
+const copy = async (value: string): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(value)
+    toast.value = `Copied ${value}`
+  } catch {
+    toast.value = `Copy failed: select ${value} by hand`
+  }
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.value = ''), 1800)
+}
+
+// Space toggles Start / Stop, except while typing or using a form control.
+const onKey = (event: KeyboardEvent): void => {
+  if (event.code !== 'Space' || event.repeat) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('input, select, textarea, button, a, [contenteditable]')) return
+  event.preventDefault()
+  if (inProgress.value) stopGeneration()
+  else startGeneration()
+}
+
 onMounted(() => {
   clock = setInterval(() => {
     now.value = Date.now()
   }, 200)
+  window.addEventListener('keydown', onKey)
 })
 
 onBeforeUnmount(() => {
   stopGeneration()
   if (clock) clearInterval(clock)
+  if (toastTimer) clearTimeout(toastTimer)
+  window.removeEventListener('keydown', onKey)
 })
 </script>
