@@ -191,7 +191,8 @@ input {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  align-items: end;
+  /* Bars stretch to the swatch card, so both start and end on one line. */
+  align-items: stretch;
 }
 
 .bars {
@@ -217,7 +218,8 @@ input {
 
 .bar__track {
   position: relative;
-  height: 160px;
+  flex: 1 1 auto;
+  min-height: 160px;
   border-radius: 10px;
   background: #ece8de;
   overflow: hidden;
@@ -636,6 +638,8 @@ input {
   }
 
   .bar__track {
+    flex: none;
+    min-height: 0;
     height: 120px;
   }
 
@@ -923,7 +927,11 @@ input {
   }
 
   .harmony {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .harmony__name {
+    font-size: 10px;
   }
 }
 
