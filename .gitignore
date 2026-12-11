@@ -34,3 +34,4 @@ yarn-error.log*
 
 # Build output (deployed to the gh-pages branch)
 /dist
+.env

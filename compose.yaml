@@ -1,0 +1,8 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # On a server keep it on localhost and put the main web server in front:
+    # APP_PORT=127.0.0.1:9104
+    ports:
+      - "${APP_PORT:-8080}:80"
