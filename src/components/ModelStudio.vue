@@ -69,7 +69,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { STUDIO_MODELS, type StudioModel } from 'src/utils/models'
+import { STUDIO_MODELS, type StudioModel } from '@/utils/models'
 
 const props = defineProps<{ primary: string; accent: string }>()
 
