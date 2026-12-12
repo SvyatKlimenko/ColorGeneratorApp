@@ -2,7 +2,7 @@
 
 Small single-page app built as a **Vue 3 + Quasar test assignment**: generate three random numbers every second, show them as decimal values and as a CSS hex color, and count updates live and with a three-second delay.
 
-**Live demo:** https://demo.sviatdev.com/color-generator/ (mirror: https://svyatklimenko.github.io/vue-color-generator/)
+**Live demo:** https://demo.sviatdev.com/color-generator/
 
 **Stack:** Vue 3 (`<script setup>`, Composition API), Quasar 2, TypeScript (strict), Three.js, Vite, ESLint, Prettier, Docker + nginx for the demo server.
 
@@ -26,7 +26,6 @@ npm run dev        # dev server with hot reload
 npm run build      # production build into dist/spa
 npm run lint       # ESLint
 npm run typecheck  # vue-tsc
-npm run deploy     # build, then publish dist/spa to the gh-pages branch
 ```
 
 ### Docker
@@ -36,7 +35,7 @@ cp .env.example .env    # APP_PORT=8080, or 127.0.0.1:9104 behind a reverse prox
 ./scripts/setup.sh      # builds the app and serves it with nginx
 ```
 
-The build uses relative asset paths and hash routing, so `dist/spa` can be served from any folder: GitHub Pages, a sub-path on another site, or `npx serve dist/spa`.
+The build uses relative asset paths and hash routing, so `dist/spa` can be served from any folder: a sub-path on another site, or `npx serve dist/spa`.
 
 ## Structure
 
@@ -71,7 +70,7 @@ After a code review the timing logic was rewritten: every color is stored with i
 - **Bug fix:** random numbers could never reach 255; the range is now inclusive.
 - **Timers** are typed for the browser and cleared when the page unmounts.
 - **Build** works from any sub-path (relative base + hash router) instead of a hard-coded `/ColorGeneratorApp/`.
-- **Repository:** removed the committed `dist/` folder (the demo is deployed to the `gh-pages` branch), real package name and description, personal email removed from `package.json`.
+- **Repository:** removed the committed `dist/` folder (the demo is built and served by Docker on the demo server), real package name and description, personal email removed from `package.json`.
 - **Tooling:** TypeScript 5.9 (fixes type-check errors with current Vite typings), `typecheck` script, GitHub Actions CI for lint, type check and build.
 
 ## 3D studio (December 2026)
