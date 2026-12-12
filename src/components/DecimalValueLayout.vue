@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Rgb } from 'src/utils/color'
+import type { Rgb } from '@/utils/color'
 
 const props = defineProps<{
   decimalValue: Rgb

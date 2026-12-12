@@ -160,13 +160,13 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import CustomCard from 'components/CustomCard.vue'
-import DecimalValueLayout from 'components/DecimalValueLayout.vue'
-import HexValueLayout from 'components/HexValueLayout.vue'
-import CounterLayout from 'components/CounterLayout.vue'
-import ModelStudio from 'components/ModelStudio.vue'
-import ColorDetails from 'components/ColorDetails.vue'
-import { rgbToHex, type Rgb } from 'src/utils/color'
+import CustomCard from '@/components/CustomCard.vue'
+import DecimalValueLayout from '@/components/DecimalValueLayout.vue'
+import HexValueLayout from '@/components/HexValueLayout.vue'
+import CounterLayout from '@/components/CounterLayout.vue'
+import ModelStudio from '@/components/ModelStudio.vue'
+import ColorDetails from '@/components/ColorDetails.vue'
+import { rgbToHex, type Rgb } from '@/utils/color'
 
 const TIMELINE_SIZE = 12
 const TICK_MS = 1000

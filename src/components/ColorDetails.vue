@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { contrastRatio, harmony, rgbToHex, rgbToHsl, wcagLevel, type Rgb } from 'src/utils/color'
+import { contrastRatio, harmony, rgbToHex, rgbToHsl, wcagLevel, type Rgb } from '@/utils/color'
 
 const props = defineProps<{ rgb: Rgb }>()
 const emit = defineEmits<{ copy: [value: string] }>()
