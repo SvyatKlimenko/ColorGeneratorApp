@@ -16,6 +16,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint-plugin-vue"
         update-types: ["version-update:semver-major"]
+      # @types/node follows the Node LTS used in CI and Docker (22).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript majors need vue-tsc support first.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
